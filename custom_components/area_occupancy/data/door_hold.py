@@ -12,7 +12,7 @@ on evidence that someone is there, and prefers a lost hold to a false one:
 
 * **Arm** when the door closes after motion started *while it was open*
   (someone came in and shut it behind them: the PIR only sees them once they
-  are inside), or while a stronger current signal confirms someone is in the
+   are inside), or while a stronger current signal confirms someone is in the
   room (an mmWave presence sensor, media, an appliance, power draw...). Motion
   while the door is already shut arms it as well.
 * **Do not arm** when the PIR was already on before the door opened and is
@@ -45,6 +45,7 @@ from typing import Any
 
 from ..const import DEFAULT_WASP_MAX_DURATION, GROUND_TRUTH_ACTIVE_FLOOR
 from ..time_utils import ensure_utc_datetime
+
 from ..utils import clamp_probability, logit
 from .entity_type import InputType
 
@@ -52,10 +53,10 @@ from .entity_type import InputType
 # right now than a PIR that has gone quiet: they can confirm a hold on their
 # own. Environmental readings (humidity, temperature, CO2...) are left out:
 # they lag, so they can't tell someone leaving a steamy room from someone
-# staying in it. An mmWave presence sensor is a motion-type entity with the
-# ``presence`` device class and is added alongside these by the coordinator.
+# staying in it.
 DOOR_HOLD_CONFIRMING_TYPES: frozenset[InputType] = frozenset(
     {
+        InputType.PRESENCE,
         InputType.MEDIA,
         InputType.APPLIANCE,
         InputType.POWER,
@@ -151,7 +152,7 @@ class DoorHoldState:
                 motion_rising_at=_ts("motion_rising_at"),
                 awaiting=awaiting if awaiting in ("trailing", "cleared") else None,
             )
-        except AttributeError, TypeError, ValueError:
+        except (AttributeError, TypeError, ValueError):
             return cls()
 
 
